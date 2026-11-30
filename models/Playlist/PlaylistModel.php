@@ -70,6 +70,31 @@ class PlaylistModel
                         "continuationItemRenderer" => $continuation,
                     ];
                 }
+                else if (($continuation = @$listItem->continuationItemViewModel))
+                {
+                    $token = $continuation->continuationCommand
+                        ->innertubeCommand->continuationCommand->token;
+                    
+                    $customTokenObj = (object)[
+                        "style" => "targetPlaylistPage",
+                        "token" => $token,
+                    ];
+
+                    $continuationNew = (object)[
+                        "continuationEndpoint" => (object)[
+                            "continuationCommand" => (object)[
+                                "token" => ""
+                            ],
+                        ],
+                    ];
+
+                    $continuationNew->continuationEndpoint->continuationCommand
+                        ->token = "RHCUSTOM" . Base64Url::encode(json_encode($customTokenObj));
+
+                    $response->videoList[] = (object)[
+                        "continuationItemRenderer" => $continuationNew,
+                    ];
+                }
                 else
                 {
                     $response->videoList[] = $listItem;
